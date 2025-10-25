@@ -1,0 +1,600 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Consult - عرض استثماري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display.swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --dark-blue: #0f172a;
+            --slate-gray: #475569;
+            --teal-accent: #14b8a6; /* Brighter Teal */
+            --blue-accent: #3b82f6;
+            --light-bg: #f8fafc; /* Softer White (Slate 50) */
+            --white: #ffffff;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden; /* Prevent default body scroll */
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-blue);
+        }
+
+        main {
+            height: 100vh;
+            display: flex;
+            overflow-x: scroll;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        main {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            flex-shrink: 0;
+            padding: 4rem 2rem; /* Adjusted padding for better fit */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            scroll-snap-align: start;
+        }
+        
+        .slide-content {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .slide.bg-light {
+             background-image: radial-gradient(#e2e8f0 0.5px, transparent 0.5px);
+             background-size: 20px 20px;
+        }
+
+        .bg-dark { background-color: var(--dark-blue); }
+        .bg-light { background-color: var(--light-bg); }
+        #qa-slide {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #1e293b 100%);
+        }
+
+        .text-teal { color: var(--teal-accent); }
+        .text-light { color: #f1f5f9; }
+        .text-dark { color: var(--dark-blue); }
+        h1, h2, h3, h4, h5, h6 {
+            letter-spacing: -0.5px;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, var(--teal-accent), var(--blue-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .light-card {
+            background: var(--white);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.07);
+            border: 1px solid #e2e8f0;
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+        }
+        
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.645, 0.045, 0.355, 1), transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .timeline-container {
+            position: relative;
+            width: 100%;
+        }
+        .timeline-line {
+            position: absolute;
+            top: 2rem;
+            left: 8%;
+            right: 8%;
+            height: 4px;
+            background-color: #e2e8f0;
+            z-index: -1;
+        }
+         .timeline-step .timeline-circle {
+            transition: transform 0.3s ease, background-color 0.3s ease;
+         }
+        .timeline-step:hover .timeline-circle {
+            transform: scale(1.1);
+            background-color: var(--teal-accent);
+        }
+
+        .dots-nav {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        .dot.active {
+            background-color: var(--teal-accent);
+            transform: scale(1.2);
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <main id="slides-container">
+        <!-- Slide 1: Title -->
+        <section id="hero-slide" class="slide bg-light">
+             <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+                <div class="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-teal-400/20 rounded-full filter blur-3xl opacity-50"></div>
+                <div class="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-blue-400/20 rounded-full filter blur-3xl opacity-50"></div>
+            </div>
+            <div class="slide-content text-center z-10">
+                <div class="inline-flex items-center justify-center fade-in-up">
+                    <svg class="w-24 h-24 text-teal-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 11.5L2 8.5v6l10 5 10-5v-6L12 13.5z"/></svg>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black text-dark mt-4 mb-4 fade-in-up" style="transition-delay: 0.2s;">Matrix Consult</h1>
+                <p class="text-2xl md:text-3xl font-bold text-slate-600 fade-in-up" style="transition-delay: 0.4s;">نرسم ملامح الامتثال، لضمان استدامة النمو.</p>
+            </div>
+        </section>
+
+        <!-- Slide 2: Who We Are -->
+        <section class="slide bg-light">
+            <div class="slide-content">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="fade-in-up">
+                         <span class="text-teal-500 font-bold text-lg">جوهر تميزنا</span>
+                        <h2 class="text-5xl font-extrabold text-dark mb-4">رؤيتنا الاستراتيجية</h2>
+                        <p class="text-xl text-slate-600 leading-relaxed">نرى في الامتثال التنظيمي ليس مجرد ضرورة، بل ركيزة استراتيجية للنمو الآمن. نتطلع لأن نكون الشريك المرجعي للشركات الطموحة في المملكة، لتمكينها من تحقيق امتثال سلس يواكب تطلعاتها.</p>
+                    </div>
+                    <div class="light-card p-10 border-t-8 border-teal-400 fade-in-up card-hover" style="transition-delay: 0.2s;">
+                        <h3 class="text-3xl font-bold text-dark mb-3">مهمتنا</h3>
+                        <p class="text-lg text-slate-500">مهمتنا هي تبسيط المشهد التنظيمي المعقد لعملائنا، وتزويدهم بالأدوات اللازمة لاتخاذ قرارات واثقة ومستنيرة، من خلال تكامل فريد بين الخبرة القانونية المعمقة والحلول التقنية المتقدمة.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: The Challenge -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                <h2 class="text-5xl font-extrabold text-dark mb-4 fade-in-up">واقع السوق: تحديات تنظيمية متجددة</h2>
+                 <p class="text-xl text-slate-500 max-w-4xl mx-auto mb-16 fade-in-up" style="transition-delay: 0.1s;">في خضم التحولات الاقتصادية التي تشهدها المملكة، تبرز منظومة تنظيمية متطورة تفرض على الشركات ضرورة الانتقال من رد الفعل إلى التخطيط الاستباقي للامتثال.</p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="light-card p-8 fade-in-up card-hover" style="transition-delay: 0.2s;"><h3 class="font-bold text-xl text-dark">تشريعات متسارعة</h3><p class="text-slate-500 mt-2">مواكبة لوائح SAMA, CMA, SDAIA المستمرة تحتاج إلى خبرة متخصصة.</p></div>
+                    <div class="light-card p-8 fade-in-up card-hover" style="transition-delay: 0.4s;"><h3 class="font-bold text-xl text-dark">مخاطر سيبرانية</h3><p class="text-slate-500 mt-2">حماية البيانات لم تعد خيارًا، بل ضرورة لحماية سمعة وأصول الشركة.</p></div>
+                    <div class="light-card p-8 fade-in-up card-hover" style="transition-delay: 0.6s;"><h3 class="font-bold text-xl text-dark">حوكمة صارمة</h3><p class="text-slate-500 mt-2">تطبيق الحوكمة الفعالة أصبح من أهم معايير تقييم الشركات وجذب الاستثمارات.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Core Services -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                <h2 class="text-5xl font-extrabold text-dark mb-4 fade-in-up">حلولنا: درعكم التنظيمي</h2>
+                <p class="text-xl text-slate-500 mb-12 fade-in-up" style="transition-delay: 0.2s;">نقدم باقة متكاملة من الحلول المصممة لتحويل التحديات التنظيمية من عقبات محتملة إلى محفزات للتميز التشغيلي.</p>
+                <div class="grid md:grid-cols-3 gap-8 w-full">
+                    <div class="light-card p-8 card-hover fade-in-up" style="transition-delay: 0.4s;">
+                        <div class="mx-auto w-16 h-16 rounded-full bg-teal-100 text-teal-500 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-3">حماية البيانات (PDPL)</h3><p class="text-slate-500">نساعدك على بناء إطار عمل يضمن قانونية جمع ومعالجة البيانات ويحمي حقوق عملائك.</p>
+                    </div>
+                    <div class="light-card p-8 card-hover fade-in-up" style="transition-delay: 0.6s;">
+                        <div class="mx-auto w-16 h-16 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-lock"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-3">الأمن السيبراني (SAMA)</h3><p class="text-slate-500">نعمل معك لتصميم منظومة أمن سيبراني متكاملة تحصّن شركتك ضد التهديدات الرقمية.</p>
+                    </div>
+                    <div class="light-card p-8 card-hover fade-in-up" style="transition-delay: 0.8s;">
+                         <div class="mx-auto w-16 h-16 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-sitemap"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-3">حوكمة الشركات (CMA)</h3><p class="text-slate-500">نساعدك على هيكلة ممارسات الحوكمة التي تعزز الشفافية وتزيد من ثقة المستثمرين.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 5: Our Platform (Moved) -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                <h2 class="text-5xl font-extrabold text-dark mb-8 fade-in-up">الابتكار في صميم أعمالنا: منصة Matrix</h2>
+                <p class="text-xl text-slate-500 max-w-3xl mx-auto mb-12 fade-in-up" style="transition-delay: 0.2s;">منصتنا هي مركز القيادة الذكي للامتثال، حيث توفر رؤية شاملة وتحليلات فورية، مما يمكّن القادة من اتخاذ قرارات صائبة ومبنية على البيانات.</p>
+                <div class="w-full max-w-5xl mx-auto p-4 rounded-2xl fade-in-up" style="transition-delay: 0.4s; perspective: 1200px;">
+                    <div class="bg-white rounded-xl p-4 shadow-2xl border border-slate-200" style="transform: rotateX(15deg) rotateY(-8deg) rotateZ(2deg); transition: transform 0.5s ease; transform-style: preserve-3d;">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4"><h3 class="font-bold text-dark">Compliance Dashboard</h3><div class="flex space-x-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div></div>
+                        <div class="grid grid-cols-3 gap-4 text-dark"><div class="col-span-1 bg-slate-50 p-3 rounded-lg"><h4 class="text-sm font-semibold text-slate-500">PDPL Score</h4><div class="w-full bg-slate-200 rounded-full h-2.5 mt-2"><div class="bg-teal-400 h-2.5 rounded-full" style="width: 85%"></div></div></div><div class="col-span-1 bg-slate-50 p-3 rounded-lg"><h4 class="text-sm font-semibold text-slate-500">SAMA Risks</h4><div class="w-full bg-slate-200 rounded-full h-2.5 mt-2"><div class="bg-yellow-500 h-2.5 rounded-full" style="width: 40%"></div></div></div><div class="col-span-1 bg-slate-50 p-3 rounded-lg"><h4 class="text-sm font-semibold text-slate-500">CMA Reports</h4><div class="w-full bg-slate-200 rounded-full h-2.5 mt-2"><div class="bg-green-500 h-2.5 rounded-full" style="width: 100%"></div></div></div></div>
+                    </div>
+                </div>
+                 <div class="mt-12 fade-in-up" style="transition-delay: 0.6s;">
+                    <a href="#" class="inline-block bg-white text-teal-600 font-bold py-4 px-8 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 border border-slate-200 hover:bg-teal-50 text-lg">
+                        استطلاع موقعنا <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Business Model -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                <h2 class="text-5xl font-extrabold text-dark mb-12 fade-in-up">نموذجنا التجاري: مصادر إيرادات متنوعة</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full">
+                    <div class="light-card p-6 fade-in-up card-hover" style="transition-delay: 0.2s;"><h3 class="text-xl font-bold text-dark mb-2">اشتراكات المنصة (SaaS)</h3><p class="text-slate-500 text-sm">إيرادات متكررة ومستمرة تضمن الاستدامة المالية.</p></div>
+                    <div class="light-card p-6 fade-in-up card-hover" style="transition-delay: 0.4s;"><h3 class="text-xl font-bold text-dark mb-2">الاستشارات المتخصصة</h3><p class="text-slate-500 text-sm">عقود مشاريع لتقديم حلول مخصصة للتحديات المعقدة.</p></div>
+                    <div class="light-card p-6 fade-in-up card-hover" style="transition-delay: 0.6s;"><h3 class="text-xl font-bold text-dark mb-2">ورش عمل وتدريب</h3><p class="text-slate-500 text-sm">بناء القدرات الداخلية لفرق عملائنا في مجال الامتثال.</p></div>
+                    <div class="light-card p-6 fade-in-up card-hover" style="transition-delay: 0.8s;"><h3 class="text-xl font-bold text-dark mb-2">شراكات استراتيجية</h3><p class="text-slate-500 text-sm">توسيع نطاق خدماتنا عبر التحالف مع مكاتب المحاماة والتقنية.</p></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 7: Market Opportunity -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                 <h2 class="text-5xl font-extrabold text-dark mb-12 fade-in-up">أبعاد الفرصة في السوق السعودي</h2>
+                 <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="light-card p-8 fade-in-up card-hover" style="transition-delay: 0.2s;">
+                        <p class="text-2xl text-slate-600">حجم سوق التقنية التنظيمية (RegTech) المتوقع في المملكة بحلول 2033</p>
+                        <p class="text-8xl font-black my-2 gradient-text" data-target="1.2" id="market-size-counter">0</p>
+                        <p class="text-4xl font-bold text-slate-500 -mt-4">مليار دولار</p>
+                    </div>
+                    <div class="light-card p-8 border-t-8 border-teal-400 fade-in-up card-hover" style="transition-delay: 0.4s;">
+                        <div class="grid grid-cols-2 gap-6 mb-6">
+                            <div><h3 class="text-xl font-bold text-slate-500 mb-1">التكاليف السنوية</h3><p class="text-3xl font-extrabold text-dark font-mono">~1.25M</p></div>
+                            <div><h3 class="text-xl font-bold text-slate-500 mb-1">متوسط العقد</h3><p class="text-3xl font-extrabold text-dark font-mono">50K</p></div>
+                        </div>
+                        <div class="bg-teal-400 text-white rounded-xl p-4"><h3 class="text-xl font-bold mb-1">نقطة التعادل</h3><p class="text-4xl font-extrabold font-mono">~25 عميل فقط</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 8: Cost Structure -->
+        <section class="slide bg-light">
+            <div class="slide-content">
+                <h2 class="text-5xl font-extrabold text-dark mb-4 text-center fade-in-up">التحليل المالي: هيكل التكاليف المتوقع</h2>
+                <p class="text-center text-slate-500 mb-8 fade-in-up" style="transition-delay: 0.1s;">تستند توقعاتنا المالية إلى تحليل دقيق للسوق، مما يضمن وضع ميزانية تشغيلية واقعية وفعالة.</p>
+                <div class="light-card p-8 w-full max-w-6xl mx-auto fade-in-up" style="transition-delay: 0.2s;">
+                    <table class="w-full text-dark text-base md:text-lg">
+                        <thead>
+                            <tr class="border-b-2 border-slate-200">
+                                <th class="py-3 text-right font-bold">البند</th>
+                                <th class="py-3 text-left font-bold">التكلفة الشهرية (تقريبي)</th>
+                                <th class="py-3 text-left font-bold">التكلفة السنوية</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr><td class="py-3">فريق تقني (١ خبير + ٢ متوسطي الخبرة)</td><td class="py-3 text-left font-mono text-slate-500">27,500 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">330,000 SAR</td></tr>
+                            <tr><td class="py-3">فريق قانوني (٢ مستشارين)</td><td class="py-3 text-left font-mono text-slate-500">~40,833 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">490,000 SAR</td></tr>
+                            <tr><td class="py-3">دعم فني / خدمة عملاء</td><td class="py-3 text-left font-mono text-slate-500">6,000 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">72,000 SAR</td></tr>
+                            <tr><td class="py-3">اشتراكات التأمينات GOSI</td><td class="py-3 text-left font-mono text-slate-500">~5,947 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">71,360 SAR</td></tr>
+                            <tr><td class="py-3">مكتب خاص بالرياض</td><td class="py-3 text-left font-mono text-slate-500">6,500 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">78,000 SAR</td></tr>
+                            <tr><td class="py-3">استضافة وتراخيص سحابية</td><td class="py-3 text-left font-mono text-slate-500">4,000 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">48,000 SAR</td></tr>
+                            <tr><td class="py-3">تسويق وأدوات متنوعة</td><td class="py-3 text-left font-mono text-slate-500">13,000 SAR</td><td class="py-3 text-left font-mono font-bold text-teal-600">156,000 SAR</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t-2 border-slate-200">
+                                <td class="pt-4 text-xl font-bold">الإجمالي</td>
+                                <td class="pt-4 text-left font-mono text-lg font-bold text-slate-800">~103,780 SAR</td>
+                                <td class="pt-4 text-left font-mono text-2xl font-bold text-blue-600">1,245,360 SAR</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Path to Profitability -->
+        <section class="slide bg-light">
+            <div class="slide-content text-center">
+                <h2 class="text-5xl font-extrabold text-dark mb-4 fade-in-up">النموذج المالي: مسار واضح نحو الربحية</h2>
+                <p class="text-xl text-slate-500 mb-16 fade-in-up" style="transition-delay: 0.2s;">استراتيجية واضحة للانتقال من تغطية التكاليف إلى تحقيق عوائد استثمارية مجدية.</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 w-full max-w-6xl mx-auto">
+                    <!-- Step 1: Costs -->
+                    <div class="light-card p-8 text-center w-full md:w-1/3 fade-in-up card-hover" style="transition-delay: 0.4s;">
+                        <div class="bg-red-100 text-red-500 rounded-full w-20 h-20 flex items-center justify-center text-4xl mx-auto mb-4"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-2">1. التكاليف التشغيلية</h3>
+                        <p class="text-slate-500">إجمالي التكاليف السنوية</p>
+                        <p class="font-mono text-4xl font-black text-red-500 mt-2">1.25M SAR</p>
+                    </div>
+
+                    <div class="text-5xl text-slate-300 mx-4 hidden md:block fade-in-up" style="transition-delay: 0.5s;"><i class="fa-solid fa-angles-left"></i></div>
+
+                    <!-- Step 2: Break-even -->
+                    <div class="light-card p-8 text-center w-full md:w-1/3 fade-in-up border-2 border-teal-400 shadow-lg shadow-teal-500/10 card-hover" style="transition-delay: 0.6s;">
+                        <div class="bg-teal-100 text-teal-500 rounded-full w-20 h-20 flex items-center justify-center text-4xl mx-auto mb-4"><i class="fa-solid fa-bullseye"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-2">2. تحقيق نقطة التعادل</h3>
+                        <p class="text-slate-500">الهدف: تغطية التكاليف بالكامل</p>
+                        <p class="font-mono text-4xl font-black text-teal-500 mt-2">25 عميل</p>
+                    </div>
+
+                    <div class="text-5xl text-slate-300 mx-4 hidden md:block fade-in-up" style="transition-delay: 0.7s;"><i class="fa-solid fa-angles-left"></i></div>
+
+                    <!-- Step 3: Profit -->
+                    <div class="light-card p-8 text-center w-full md:w-1/3 fade-in-up bg-gradient-to-br from-green-50 to-teal-50 border-2 border-green-400 shadow-2xl shadow-green-500/20 card-hover" style="transition-delay: 0.8s;">
+                        <div class="bg-green-100 text-green-500 rounded-full w-20 h-20 flex items-center justify-center text-4xl mx-auto mb-4"><i class="fa-solid fa-rocket"></i></div>
+                        <h3 class="text-2xl font-bold text-dark mb-2">3. مرحلة تحقيق العوائد</h3>
+                        <p class="text-slate-500">صافي الربح المتوقع بعد 40 عميل</p>
+                        <p class="font-mono text-4xl font-black text-green-500 mt-2">+750K SAR</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 10: The Investment Ask -->
+        <section class="slide bg-light">
+            <div class="slide-content grid md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in-up">
+                    <h2 class="text-5xl font-extrabold text-dark mb-6">دعوة للاستثمار</h2>
+                    <p class="text-xl text-slate-600 mb-8">نفتح جولة استثمارية تأسيسية بقيمة 1.5 مليون ريال، وندعوكم لتكونوا شركاء في قصة نجاحنا، والمساهمة في تسريع تطوير منتجنا التقني، وتوسيع حصتنا السوقية.</p>
+                     <div class="bg-white p-6 rounded-2xl shadow-inner text-center border">
+                        <p class="text-2xl text-slate-500">الجولة التأسيسية (Seed Round)</p>
+                        <p class="text-7xl font-black gradient-text">1.5M SAR</p>
+                    </div>
+                </div>
+                <div class="fade-in-up light-card p-8" style="transition-delay: 0.2s;">
+                    <h3 class="text-center text-2xl font-bold text-dark mb-6">مخصصات الاستثمار</h3>
+                    <div class="space-y-4">
+                        <p class="font-semibold text-slate-700">تطوير المنصة (40%)</p>
+                        <div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-teal-400 h-4 rounded-full" style="width: 40%"></div></div>
+                        <p class="font-semibold text-slate-700">المبيعات والتسويق (30%)</p>
+                        <div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-blue-400 h-4 rounded-full" style="width: 30%"></div></div>
+                        <p class="font-semibold text-slate-700">العمليات وتنمية الكفاءات (30%)</p>
+                        <div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-slate-500 h-4 rounded-full" style="width: 30%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 11: Project Timeline -->
+        <section class="slide bg-light">
+            <div class="slide-content">
+                <h2 class="text-5xl font-extrabold text-dark mb-20 text-center fade-in-up">خارطة الطريق الاستراتيجية</h2>
+                <div class="timeline-container grid grid-cols-1 md:grid-cols-4 gap-8">
+                     <div class="timeline-line"></div>
+                    <div class="timeline-step text-center p-4 fade-in-up" style="transition-delay: 0.2s;"><div class="timeline-circle bg-teal-400 text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold mx-auto mb-4 border-4 border-white shadow-lg">1</div><h3 class="font-bold text-dark text-lg">التأسيس والإطلاق</h3><p class="text-sm text-slate-500">الربع الأول 2026</p></div>
+                    <div class="timeline-step text-center p-4 fade-in-up" style="transition-delay: 0.4s;"><div class="timeline-circle bg-blue-400 text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold mx-auto mb-4 border-4 border-white shadow-lg">2</div><h3 class="font-bold text-dark text-lg">التواجد في السوق</h3><p class="text-sm text-slate-500">الربع الثاني 2026</p></div>
+                    <div class="timeline-step text-center p-4 fade-in-up" style="transition-delay: 0.6s;"><div class="timeline-circle bg-slate-500 text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold mx-auto mb-4 border-4 border-white shadow-lg">3</div><h3 class="font-bold text-dark text-lg">النمو واكتساب العملاء</h3><p class="text-sm text-slate-500">الربع 3-4 2026</p></div>
+                    <div class="timeline-step text-center p-4 fade-in-up" style="transition-delay: 0.8s;"><div class="timeline-circle bg-dark text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold mx-auto mb-4 border-4 border-white shadow-lg">4</div><h3 class="font-bold text-dark text-lg">التوسع الإقليمي</h3><p class="text-sm text-slate-500">السنة 2</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 12: The Team (Moved) -->
+        <section class="slide bg-light">
+            <div class="slide-content">
+                <h2 class="text-5xl font-extrabold text-dark mb-8 text-center fade-in-up">الكفاءات القيادية</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 w-full max-w-7xl mx-auto">
+                    
+                    <div class="light-card p-4 text-center flex flex-col items-center justify-between fade-in-up card-hover" style="transition-delay: 0.2s;">
+                        <div>
+                            <h3 class="text-lg font-bold text-dark">وتين السفياني</h3>
+                            <p class="text-teal-600 mt-1 font-semibold text-sm">شريك مؤسس</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-2">جامعة الملك عبدالعزيز</p>
+                            <a href="https://www.linkedin.com/in/wateen-alsufyani-291b332b1" target="_blank" class="text-slate-400 hover:text-teal-600 transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                        </div>
+                        <div class="w-full mt-3 pt-3 border-t border-slate-100">
+                            <span class="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                برنامج القيادات القانونية الشابة
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="light-card p-4 text-center flex flex-col items-center justify-between fade-in-up card-hover" style="transition-delay: 0.3s;">
+                        <div>
+                            <h3 class="text-lg font-bold text-dark">رنا الحربي</h3>
+                            <p class="text-teal-600 mt-1 font-semibold text-sm">شريك مؤسس</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-2">جامعة القصيم</p>
+                            <a href="http://linkedin.com/in/rana-alharbi5" target="_blank" class="text-slate-400 hover:text-teal-600 transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                        </div>
+                        <div class="w-full mt-3 pt-3 border-t border-slate-100">
+                            <span class="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                برنامج القيادات القانونية الشابة
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="light-card p-4 text-center flex flex-col items-center justify-between fade-in-up card-hover" style="transition-delay: 0.4s;">
+                        <div>
+                            <h3 class="text-lg font-bold text-dark">محمد الدعجاني</h3>
+                            <p class="text-teal-600 mt-1 font-semibold text-sm">شريك مؤسس</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-2">جامعة الملك سعود</p>
+                            <a href="https://www.linkedin.com/in/mohammed-aldajani-6bb9702a5" target="_blank" class="text-slate-400 hover:text-teal-600 transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                        </div>
+                        <div class="w-full mt-3 pt-3 border-t border-slate-100">
+                            <span class="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                برنامج القيادات القانونية الشابة
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="light-card p-4 text-center flex flex-col items-center justify-between fade-in-up card-hover" style="transition-delay: 0.5s;">
+                        <div>
+                            <h3 class="text-lg font-bold text-dark">سارة المشعلي</h3>
+                            <p class="text-teal-600 mt-1 font-semibold text-sm">شريك مؤسس</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-2">جامعة الملك سعود</p>
+                            <a href="https://www.linkedin.com/in/sara-almashali-841655260" target="_blank" class="text-slate-400 hover:text-teal-600 transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                        </div>
+                        <div class="w-full mt-3 pt-3 border-t border-slate-100">
+                            <span class="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                برنامج القيادات القانونية الشابة
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="light-card p-4 text-center flex flex-col items-center justify-between fade-in-up card-hover" style="transition-delay: 0.6s;">
+                        <div>
+                            <h3 class="text-lg font-bold text-dark">عبدالرحمن الدخيّل</h3>
+                            <p class="text-teal-600 mt-1 font-semibold text-sm">شريك مؤسس</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-2">جامعة الملك سعود</p>
+                            <a href="https://www.linkedin.com/in/abdulrahman-aldukhail-76034a304" target="_blank" class="text-slate-400 hover:text-teal-600 transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                        </div>
+                        <div class="w-full mt-3 pt-3 border-t border-slate-100">
+                            <span class="inline-flex items-center gap-2 rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                برنامج القيادات القانونية الشابة
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 13: Q&A -->
+        <section id="qa-slide" class="slide bg-dark">
+            <div class="slide-content text-center">
+                <h2 class="text-6xl font-black text-light mb-6 fade-in-up">نتطلع إلى شراكتكم</h2>
+                <p class="text-8xl font-black opacity-50 text-light fade-in-up" style="transition-delay: 0.2s;">Q&A</p>
+                <div class="mt-12 text-slate-400 text-lg flex items-center justify-center flex-wrap gap-x-8 gap-y-2 fade-in-up" style="transition-delay: 0.4s;">
+                    <span>info@matrixconsult.sa</span>
+                    <span class="opacity-50 hidden md:inline">|</span>
+                    <span>www.matrixconsult.sa</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="dots-nav" class="dots-nav"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slidesContainer = document.getElementById('slides-container');
+            const slides = document.querySelectorAll('.slide');
+            const dotsNav = document.getElementById('dots-nav');
+
+            let currentSlideIndex = 0;
+
+            // Create dots
+            slides.forEach((_, index) => {
+                const dot = document.createElement('button');
+                dot.classList.add('dot');
+                dot.dataset.slideTo = index;
+                dot.setAttribute('aria-label', `Go to slide ${index + 1}`);
+                dotsNav.appendChild(dot);
+            });
+            
+            const dots = document.querySelectorAll('.dot');
+
+            function updateActiveDot() {
+                dots.forEach(dot => dot.classList.remove('active'));
+                dots[currentSlideIndex].classList.add('active');
+            }
+            
+            function goToSlide(index) {
+                const scrollAmount = index * slidesContainer.clientWidth;
+                slidesContainer.scrollTo({
+                    left: scrollAmount,
+                    behavior: 'smooth'
+                });
+            }
+
+            dotsNav.addEventListener('click', (e) => {
+                if (e.target.matches('.dot')) {
+                    const slideIndex = parseInt(e.target.dataset.slideTo);
+                    if(slideIndex !== currentSlideIndex) {
+                        currentSlideIndex = slideIndex;
+                        goToSlide(currentSlideIndex);
+                    }
+                }
+            });
+
+            // Update on scroll
+            let scrollTimeout;
+            slidesContainer.addEventListener('scroll', () => {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    const newIndex = Math.round(slidesContainer.scrollLeft / slidesContainer.clientWidth);
+                    if (newIndex !== currentSlideIndex) {
+                        currentSlideIndex = newIndex;
+                        updateActiveDot();
+                    }
+                }, 150);
+            });
+
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.querySelectorAll('.fade-in-up').forEach((el, index) => {
+                            setTimeout(() => {
+                               el.classList.add('visible');
+                            }, index * 100);
+                        });
+
+                        const counter = entry.target.querySelector('#market-size-counter');
+                        if (counter && !counter.classList.contains('counted')) {
+                            counter.classList.add('counted');
+                            const target = +counter.getAttribute('data-target');
+                            let current = 0;
+                            const increment = target / 100;
+                            const updateCounter = () => {
+                                if (current < target) {
+                                    current += increment;
+                                    counter.innerText = current.toFixed(1);
+                                    requestAnimationFrame(updateCounter);
+                                } else {
+                                    counter.innerText = target.toFixed(1);
+                                }
+                            };
+                            updateCounter();
+                        }
+                    } else {
+                         entry.target.querySelectorAll('.fade-in-up.visible').forEach(el => {
+                             el.classList.remove('visible');
+                         });
+                    }
+                });
+            }, {
+                threshold: 0.6
+            });
+
+            slides.forEach(section => {
+                observer.observe(section);
+            });
+            
+            updateActiveDot(); // Initial state
+        });
+    </script>
+</body>
+</html>
+
